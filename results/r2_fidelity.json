@@ -1,0 +1,34 @@
+{
+  "expl_tree": "|--- contrast <= 0.91\n|   |--- contrast <= -4.00\n|   |   |--- slack <= 4.50\n|   |   |   |--- class: 1\n|   |   |--- slack >  4.50\n|   |   |   |--- class: 1\n|   |--- contrast >  -4.00\n|   |   |--- slack <= 5.50\n|   |   |   |--- class: 1\n|   |   |--- slack >  5.50\n|   |   |   |--- class: 0\n|--- contrast >  0.91\n|   |--- contrast <= 4.71\n|   |   |--- remaining <= 1.50\n|   |   |   |--- class: 0\n|   |   |--- remaining >  1.50\n|   |   |   |--- class: 0\n|   |--- contrast >  4.71\n|   |   |--- contrast <= 8.77\n|   |   |   |--- class: 0\n|   |   |--- contrast >  8.77\n|   |   |   |--- class: 0\n",
+  "expl": {
+    "acc_min": 83.25308387215115,
+    "acc_max": 85.66002801053956
+  },
+  "expl+pv_tree": "|--- contrast <= 0.91\n|   |--- contrast <= -4.00\n|   |   |--- slack <= 4.50\n|   |   |   |--- class: 1\n|   |   |--- slack >  4.50\n|   |   |   |--- class: 1\n|   |--- contrast >  -4.00\n|   |   |--- pv_now <= 0.65\n|   |   |   |--- class: 0\n|   |   |--- pv_now >  0.65\n|   |   |   |--- class: 1\n|--- contrast >  0.91\n|   |--- contrast <= 4.71\n|   |   |--- pv_now <= 0.53\n|   |   |   |--- class: 0\n|   |   |--- pv_now >  0.53\n|   |   |   |--- class: 1\n|   |--- contrast >  4.71\n|   |   |--- pv_now <= 0.07\n|   |   |   |--- class: 0\n|   |   |--- pv_now >  0.07\n|   |   |   |--- class: 0\n",
+  "expl+pv": {
+    "acc_min": 83.25308387215115,
+    "acc_max": 86.16326821278516
+  },
+  "full_tree": "|--- slack <= 4.50\n|   |--- pv_now <= 0.32\n|   |   |--- hour <= 8.50\n|   |   |   |--- class: 1\n|   |   |--- hour >  8.50\n|   |   |   |--- class: 1\n|   |--- pv_now >  0.32\n|   |   |--- hour <= 9.50\n|   |   |   |--- class: 1\n|   |   |--- hour >  9.50\n|   |   |   |--- class: 1\n|--- slack >  4.50\n|   |--- hour <= 8.50\n|   |   |--- hour <= 0.50\n|   |   |   |--- class: 0\n|   |   |--- hour >  0.50\n|   |   |   |--- class: 0\n|   |--- hour >  8.50\n|   |   |--- hour <= 11.50\n|   |   |   |--- class: 0\n|   |   |--- hour >  11.50\n|   |   |   |--- class: 1\n",
+  "full": {
+    "acc_min": 83.65418852517388,
+    "acc_max": 84.69757417343054
+  },
+  "full+c_tree": "|--- contrast <= 0.91\n|   |--- contrast <= -4.00\n|   |   |--- hour <= 6.50\n|   |   |   |--- class: 1\n|   |   |--- hour >  6.50\n|   |   |   |--- class: 1\n|   |--- contrast >  -4.00\n|   |   |--- hour <= 11.50\n|   |   |   |--- class: 0\n|   |   |--- hour >  11.50\n|   |   |   |--- class: 1\n|--- contrast >  0.91\n|   |--- contrast <= 4.71\n|   |   |--- hour <= 8.50\n|   |   |   |--- class: 0\n|   |   |--- hour >  8.50\n|   |   |   |--- class: 0\n|   |--- contrast >  4.71\n|   |   |--- hour <= 9.50\n|   |   |   |--- class: 0\n|   |   |--- hour >  9.50\n|   |   |   |--- class: 0\n",
+  "full+c": {
+    "acc_min": 83.25308387215115,
+    "acc_max": 86.4315047356802
+  },
+  "slack_only_tree": "|--- slack <= 4.50\n|   |--- slack <= 3.50\n|   |   |--- slack <= 2.50\n|   |   |   |--- class: 1\n|   |   |--- slack >  2.50\n|   |   |   |--- class: 1\n|   |--- slack >  3.50\n|   |   |--- remaining <= 1.50\n|   |   |   |--- class: 1\n|   |   |--- remaining >  1.50\n|   |   |   |--- class: 1\n|--- slack >  4.50\n|   |--- slack <= 5.50\n|   |   |--- remaining <= 1.50\n|   |   |   |--- class: 1\n|   |   |--- remaining >  1.50\n|   |   |   |--- class: 0\n|   |--- slack >  5.50\n|   |   |--- remaining <= 1.50\n|   |   |   |--- class: 0\n|   |   |--- remaining >  1.50\n|   |   |   |--- class: 0\n",
+  "slack_only": {
+    "acc_min": 83.65418852517388,
+    "acc_max": 84.18168478011647
+  },
+  "majority": {
+    "acc_min": 74.22318228214684,
+    "acc_max": 75.0332462053469
+  },
+  "follows_contrast_pct": 88.30790374508481,
+  "contrast_ties_pct": 8.34839808259759,
+  "n_decisions": 85741
+}

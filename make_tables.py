@@ -178,11 +178,14 @@ def main():
                  S[f"{y}_sigma0.15"][m]["safety_days"] for y in (2020, 2023))
         gap = np.mean([S[f"{y}_sigma0.15"][m]["gap_to_oracle_pct"] for y in (2020, 2023)])
         e19 = SH["D19"][m]
+        _s = pd.read_csv(RES / "deadline_shift.csv"); _s = _s[_s.deadline == 19.0]
+        _o = _s[_s.method == M_OR].groupby("year").cost.mean()
+        g19 = (100 * (_s[_s.method == m].groupby("year").cost.mean() / _o - 1)).mean()
         ev19 = e19["violation_seed_days"] + e19["safety_seed_days"]
         name = SHORT[m] + (" (ours)" if v == "mask" else "")
         rows.append(f"{name} & {tr} & {la} & {ev} & "
                     f"{gap:.1f}\\% & {ev19} & {e19['late_jobs']} & "
-                    f"{e19['gap_to_oracle_pct']:.1f}\\% \\\\")
+                    f"{g19:.1f}\\% \\\\")
     rows += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "table_ablation.tex").write_text("\n".join(rows) + "\n")
     print("wrote", OUT)

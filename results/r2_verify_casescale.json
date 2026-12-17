@@ -1,0 +1,9 @@
+{
+  "instances": 60,
+  "nonempty_feasible": 57,
+  "mismatches": 0,
+  "empty_masks": 0,
+  "schedules": 101960,
+  "T": 24,
+  "machines": 3
+}

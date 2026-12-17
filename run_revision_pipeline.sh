@@ -37,6 +37,18 @@ $PY scale_run.py summary > logs/rev/scale_summary.log 2>&1
 $PY figures.py > logs/rev/figures10.log 2>&1
 $PY fig_explain.py > logs/rev/fig_explain10.log 2>&1
 mkdir -p generated logs/rev
+# second revision (R2): extra seeds for the larger instance, bound selection,
+# explanation-only surrogates, event-rate intervals, Remark 2 at case scale
+for s in 5 6 7 8 9; do $PY scale_run.py train $s > logs/rev/scale_train_$s.log 2>&1 & done
+wait
+$PY scale_run.py eval_add 2020 5,6,7,8,9 > logs/rev/scale_evaladd_2020.log 2>&1
+$PY scale_run.py eval_add 2023 5,6,7,8,9 > logs/rev/scale_evaladd_2023.log 2>&1
+$PY scale_run.py summary > logs/rev/scale_summary_r2.log 2>&1
+$PY policy_agnostic.py > logs/rev/r2_policy_agnostic10.log 2>&1
+$PY r2_bounds.py > logs/rev/r2_bounds.log 2>&1
+$PY r2_fidelity.py > logs/rev/r2_fidelity.log 2>&1
+$PY r2_misc.py > logs/rev/r2_misc.log 2>&1
+$PY verify_general.py --casescale > logs/rev/r2_verify_casescale.log 2>&1
 $PY make_tables.py > logs/rev/tables10.log 2>&1
 $PY make_rev_tables.py > logs/rev/revtables10.log 2>&1
 echo FINAL_PIPELINE_DONE

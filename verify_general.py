@@ -126,8 +126,44 @@ def main(n_inst=300, seed=7):
     return stats
 
 
+def main_casescale(n_inst=60, seed=11):
+    """Second revision (R2-m6): the generalized mask at case-study scale,
+    3 machines, T = 24 hourly epochs, N = 3-5 heterogeneous jobs with
+    processing times around those of the case study and individual deadlines
+    in [12, 23] h, c in {1, 2} releases per epoch."""
+    import json
+    rng = np.random.default_rng(seed)
+    stats = dict(instances=0, nonempty_feasible=0, mismatches=0, empty_masks=0,
+                 schedules=0, T=24, machines=3)
+    for i in range(n_inst):
+        N = 3 + i % 3
+        c = 1 + (i // 3) % 2
+        T = 24
+        lines = [SerialLine(np.array([rng.integers(1, 3), rng.integers(1, 4),
+                                      rng.integers(2, 5)], float)) for _ in range(N)]
+        D = np.sort(rng.integers(12, 24, N).astype(float))
+        bf = brute(T, N, lines, D, c)
+        dm, emp = dfs(T, N, lines, D, c)
+        stats["instances"] += 1
+        stats["schedules"] += len(bf)
+        if not viable(np.full(3, EPS), 0, 0, N, lines, D, c, T):
+            assert not bf
+            continue
+        stats["nonempty_feasible"] += 1
+        stats["empty_masks"] += emp
+        if bf != dm:
+            stats["mismatches"] += 1
+    print(stats)
+    from pathlib import Path
+    Path("results/r2_verify_casescale.json").write_text(json.dumps(stats, indent=2))
+    return stats
+
+
 if __name__ == "__main__":
     import sys
     HORIZON_IN_V = "--no-horizon" not in sys.argv
     print("horizon constraint in V:", HORIZON_IN_V)
-    main()
+    if "--casescale" in sys.argv:
+        main_casescale()
+    else:
+        main()

@@ -36,6 +36,28 @@ def _clean(ax, axis="x"):
     ax.set_axisbelow(True)
 
 
+def _ci(key):
+    """95% interval of an event rate from results/r2_misc.json (second revision)."""
+    f = RES / "r2_misc.json"
+    if not f.exists():
+        return None
+    r = json.loads(f.read_text())["event_rates"].get(key)
+    return None if r is None else (r["lo"], r["hi"])
+
+
+def _hbar_err(ax, y, vals, keys, pad=0.3, fmt="{:.1f}%"):
+    """Error bars (95% CI) and value labels placed right of the interval."""
+    for yi, v, k in zip(y, vals, keys):
+        c = _ci(k) if k else None
+        x_lab = v
+        if c is not None and c[1] > c[0]:
+            ax.errorbar(v, yi, xerr=[[v - c[0]], [c[1] - v]], fmt="none", ecolor="#0b0b0b",
+                        elinewidth=0.8, capsize=2)
+            x_lab = c[1]
+        ax.text(x_lab + pad, yi, fmt.format(v), va="center", ha="left", fontsize=7,
+                color="#0b0b0b")
+
+
 def _hbar_labels(ax, bars, vals, fmt="{:.1f}", pad=0.4):
     for b, v in zip(bars, vals):
         ax.text(b.get_width() + pad, b.get_y() + b.get_height() / 2, fmt.format(v),
@@ -69,23 +91,31 @@ def fig9():
     ab["group"] = ab.run.str.replace(r"_s\d+$", "", regex=True)
     sh = pd.read_csv(RES / "deadline_shift.csv")
     rows = []
+    ci_key = {"penalty_p150": "D19_penalty_p150_late", "penalty": "D19_penalty_late",
+              "penalty_p2000": "D19_penalty_p2000_late", "penalty_cfgA": "D19_penalty_cfgA_late",
+              "penalty_noslack": "D19_penalty_noslack_late"}
+    keys = []
     for grp, lab in (("penalty_p150", "Penalty 150 EUR"), ("penalty", "Penalty 500 EUR"),
                      ("penalty_p2000", "Penalty 2000 EUR"), ("penalty_cfgA", "Penalty, own tuning"),
                      ("penalty_noslack", "Penalty, no slack")):
         h = ab[(ab.D == 19.0) & (ab.group == grp)]
+        if grp == "penalty":  # main ten-seed agents, as in the text
+            h = sh[(sh.deadline == 19.0) & (sh.method == M_PEN)].rename(columns={"violations": "viol"})
         if len(h):
             rows.append((lab, 100 * (h.viol > 0).mean(), C_PEN))
+            keys.append(ci_key[grp])
     hm = sh[(sh.deadline == 19.0) & (sh.method == M_MASK)]
     rows.append(("Mask (ours)", 100 * (hm.violations > 0).mean(), C_MASK))
+    keys.append(None)
     labs, vals, cols = zip(*rows)
     y = np.arange(len(rows))[::-1]
     bars = b.barh(y, vals, color=cols, height=0.62)
-    _hbar_labels(b, bars, vals, "{:.1f}%", pad=0.15)
+    _hbar_err(b, y, vals, keys, pad=0.15)
     b.text(0.9, y[-1], "(guaranteed by Theorem 3)", va="center", fontsize=7, color=INK2)
     b.set_yticks(y, labs)
     b.set_xlabel("seed-days with a late job, $D=19$ h (%)")
     b.set_title("(b) tighter deadline, agents not retrained", loc="left")
-    b.set_xlim(0, max(vals) * 1.25 + 0.5)
+    b.set_xlim(0, 13)
     _clean(b)
     fig.tight_layout()
     fig.savefig(FIG / "fig9_deploy.pdf")
@@ -144,12 +174,13 @@ def fig11():
     v1 = [float(pa[(pa.D == 19.0) & (pa.policy == p) & (pa.masked)].late_pct.iloc[0]) for p, _ in pols]
     b0 = a.barh(y + off, v0, height=0.36, color="#b9b8b2", label="without mask")
     b1 = a.barh(y - off, v1, height=0.36, color=C_MASK, label="with mask")
-    _hbar_labels(a, b0, v0, "{:.1f}%", pad=0.3)
+    _hbar_err(a, y + off, v0, [f"D19_unmasked_{p.replace(' ', '_')}_late" if p != "EMPC" else None
+                                for p, _ in pols], pad=0.3)
     _hbar_labels(a, b1, v1, "{:.1f}%", pad=0.3)
     a.set_yticks(y, [t for _, t in pols])
     a.set_xlabel("days with a late job, $D=19$ h (%)")
     a.set_title("(a) one mask, five policies", loc="left")
-    a.set_xlim(0, max(v0) * 1.3)
+    a.set_xlim(0, 30)
     a.legend(loc="lower right")
     _clean(a)
 

@@ -120,6 +120,29 @@ def evaluate(year, seeds, n_days=None):
     pd.DataFrame(rows).to_csv(RES / f"scale_eval_{year}.csv", index=False)
 
 
+def evaluate_add(year, seeds):
+    """Evaluate additional agent seeds and append them to the existing
+    results/scale_eval_<year>.csv (the CP-SAT, heuristic and earlier agent
+    rows are kept, so the optimization problems are not solved again)."""
+    path = RES / f"scale_eval_{year}.csv"
+    old = pd.read_csv(path)
+    old = old[~((old.method == "MaskablePPO + mask") & old.seed.isin(seeds))]
+    ds = HourlyDataset(f"data/merged_hourly_{year}.csv", verbose=False)
+    models = {s: MaskablePPO.load(RUNS / f"scale_N{N}_s{s}" / "model", device="cpu")
+              for s in seeds}
+    rows = []
+    for i, d in enumerate(ds.dates):
+        s, p = (np.asarray(a, float) for a in ds.get_day(d))
+        fc = day_forecast(s, 0.15, year, i)
+        for sd, m in models.items():
+            c, sch, tdec = rollout(m, s, p, fc)
+            y = schedule_cost(sch, s, p, N, DT)[1]
+            rows.append(dict(year=year, date=str(d), method="MaskablePPO + mask", seed=sd,
+                             cost=c, time_s=tdec, late=int(y > D + 1e-9)))
+    pd.concat([old, pd.DataFrame(rows)], ignore_index=True).to_csv(path, index=False)
+    print("added", year, seeds, len(rows))
+
+
 def summary():
     df = pd.concat([pd.read_csv(f) for f in RES.glob("scale_eval_*.csv")])
     out = {}
@@ -146,5 +169,7 @@ if __name__ == "__main__":
     elif cmd == "eval":
         evaluate(int(sys.argv[2]), [int(x) for x in sys.argv[3].split(",")],
                  int(sys.argv[4]) if len(sys.argv) > 4 else None)
+    elif cmd == "eval_add":
+        evaluate_add(int(sys.argv[2]), [int(x) for x in sys.argv[3].split(",")])
     else:
         summary()

@@ -9,7 +9,7 @@ Policies (none of them is trained with the mask):
   stale plan   the EMPC plan computed for D = 23 h executed open loop
                (a plan that is not updated after a rush order)
   EMPC         receding-horizon max-plus EMPC for the actual deadline
-  RL agent     masked PPO agents (seeds 0-4)
+  RL agent     masked PPO agents (seeds 0-9)
 
 Each is run on the held-out years (sigma = 0.15) with D in {23, 19} h,
 without and with the mask (actions outside the mask are replaced by the
@@ -61,7 +61,7 @@ def run(policy, solar, price, fc, D, masked, rng, plan=None, model=None):
 
 
 def main():
-    models = {s: load_model("mask", s) for s in range(5)}
+    models = {s: load_model("mask", s) for s in range(10)}
     rows = []
     for D in (23.0, 19.0):
         sp, sp23 = ScheduleSpace(deadline=D), ScheduleSpace(deadline=23.0)

@@ -1,0 +1,132 @@
+{
+  "event_rates": {
+    "D23_penalty_late": {
+      "rate": 0.041379310344827586,
+      "lo": 0.0,
+      "hi": 0.16551724137931034,
+      "n": 7250
+    },
+    "D23_shield_ovr": {
+      "rate": 0.09655172413793103,
+      "lo": 0.0,
+      "hi": 0.27586206896551724,
+      "n": 7250
+    },
+    "D21_penalty_late": {
+      "rate": 0.05517241379310345,
+      "lo": 0.0,
+      "hi": 0.20724137931034609,
+      "n": 7250
+    },
+    "D21_shield_ovr": {
+      "rate": 0.20689655172413793,
+      "lo": 0.013793103448275862,
+      "hi": 0.5379310344827586,
+      "n": 7250
+    },
+    "D19_penalty_late": {
+      "rate": 7.048275862068966,
+      "lo": 5.062068965517241,
+      "hi": 9.283103448275863,
+      "n": 7250
+    },
+    "D19_shield_ovr": {
+      "rate": 8.579310344827586,
+      "lo": 6.082758620689655,
+      "hi": 11.365862068965518,
+      "n": 7250
+    },
+    "D19_penalty_p150_late": {
+      "rate": 4.8,
+      "lo": 2.9793103448275864,
+      "hi": 7.006896551724138,
+      "n": 3625
+    },
+    "D19_penalty_p2000_late": {
+      "rate": 7.36551724137931,
+      "lo": 5.213793103448276,
+      "hi": 9.793103448275861,
+      "n": 3625
+    },
+    "D19_penalty_noslack_late": {
+      "rate": 7.613793103448276,
+      "lo": 4.937931034482759,
+      "hi": 10.758620689655173,
+      "n": 3625
+    },
+    "D19_penalty_cfgA_late": {
+      "rate": 5.503448275862069,
+      "lo": 3.9448275862068964,
+      "hi": 7.255172413793104,
+      "n": 7250
+    },
+    "D19_shield_noslack_ovr": {
+      "rate": 5.3517241379310345,
+      "lo": 3.117241379310345,
+      "hi": 8.027586206896551,
+      "n": 3625
+    },
+    "D19_shield_cfgA_ovr": {
+      "rate": 8.193103448275863,
+      "lo": 5.710344827586207,
+      "hi": 11.048275862068966,
+      "n": 7250
+    },
+    "D19_unmasked_stale_plan_late": {
+      "rate": 10.206896551724139,
+      "lo": 7.724137931034483,
+      "hi": 12.96551724137931,
+      "n": 725
+    },
+    "D19_unmasked_threshold_late": {
+      "rate": 18.758620689655174,
+      "lo": 15.03448275862069,
+      "hi": 22.75862068965517,
+      "n": 725
+    },
+    "D19_unmasked_RL_agent_late": {
+      "rate": 6.537931034482759,
+      "lo": 4.4,
+      "hi": 9.03448275862069,
+      "n": 7250
+    },
+    "D19_unmasked_random_late": {
+      "rate": 1.9310344827586208,
+      "lo": 0.9655172413793104,
+      "hi": 2.9000000000000123,
+      "n": 725
+    }
+  },
+  "stale_plan": {
+    "ontime_days": 651,
+    "all_days": 725,
+    "unmasked_gap_ontime": 0.31782616094215843,
+    "masked_gap_ontime": 0.31782616094215843,
+    "masked_gap_latedays": 15.128489679394796,
+    "masked_gap_all": 1.8978597088778804
+  },
+  "negative_prices": {
+    "2020": {
+      "negative_hours": 96,
+      "mask_saving_vs_latest_pct": 44.22756247071186,
+      "mask_saving_vs_latest_pct_noneg": 43.98499483175463,
+      "mask_share_of_saving_from_negative_prices_pct": 0.5417572114343232,
+      "mask_gap_noneg_pct": 7.003628751269875,
+      "empc_saving_vs_latest_pct": 47.79813764271739,
+      "empc_saving_vs_latest_pct_noneg": 47.413280551920444,
+      "empc_share_of_saving_from_negative_prices_pct": 0.7984926692723647,
+      "empc_gap_noneg_pct": 0.4546868855666908
+    },
+    "2023": {
+      "negative_hours": 139,
+      "mask_saving_vs_latest_pct": 45.330753892170854,
+      "mask_saving_vs_latest_pct_noneg": 45.281800997154626,
+      "mask_share_of_saving_from_negative_prices_pct": 0.1046715085865996,
+      "mask_gap_noneg_pct": 7.211223701823566,
+      "empc_saving_vs_latest_pct": 48.81248054055349,
+      "empc_saving_vs_latest_pct_noneg": 48.73651827364745,
+      "empc_share_of_saving_from_negative_prices_pct": 0.15230320251230556,
+      "empc_gap_noneg_pct": 0.4422789356157697
+    }
+  }
+}

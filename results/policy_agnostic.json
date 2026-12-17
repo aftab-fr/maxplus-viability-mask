@@ -23,21 +23,21 @@
     "D": 19.0,
     "policy": "RL agent",
     "masked": false,
-    "units": 3625,
-    "late_pct": 6.482758620689655,
-    "mean_cost": 149.63872052771265,
-    "gap_pct": 7.355656825391876,
-    "gap_ontime_days_pct": 7.29237037411119
+    "units": 7250,
+    "late_pct": 6.537931034482759,
+    "mean_cost": 149.06540366924722,
+    "gap_pct": 6.944340772350444,
+    "gap_ontime_days_pct": 6.916535560567261
   },
   {
     "D": 19.0,
     "policy": "RL agent",
     "masked": true,
-    "units": 3625,
+    "units": 7250,
     "late_pct": 0.0,
-    "mean_cost": 149.55628711028768,
-    "gap_pct": 7.2965164261635795,
-    "gap_ontime_days_pct": 7.2965164261635795
+    "mean_cost": 149.0436713049063,
+    "gap_pct": 6.928749271434387,
+    "gap_ontime_days_pct": 6.928749271434387
   },
   {
     "D": 19.0,
@@ -123,21 +123,21 @@
     "D": 23.0,
     "policy": "RL agent",
     "masked": false,
-    "units": 3625,
+    "units": 7250,
     "late_pct": 0.027586206896551724,
-    "mean_cost": 149.16589026599758,
-    "gap_pct": 7.648365467449447,
-    "gap_ontime_days_pct": 7.655421281905417
+    "mean_cost": 148.6634289620801,
+    "gap_pct": 7.285754833202529,
+    "gap_ontime_days_pct": 7.291026944199519
   },
   {
     "D": 23.0,
     "policy": "RL agent",
     "masked": true,
-    "units": 3625,
+    "units": 7250,
     "late_pct": 0.0,
-    "mean_cost": 149.1712479209555,
-    "gap_pct": 7.6522319197458,
-    "gap_ontime_days_pct": 7.6522319197458
+    "mean_cost": 148.6690099962862,
+    "gap_pct": 7.2897824913275455,
+    "gap_ontime_days_pct": 7.2897824913275455
   },
   {
     "D": 23.0,

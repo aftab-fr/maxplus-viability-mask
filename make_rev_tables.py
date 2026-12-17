@@ -7,8 +7,8 @@ rev_eval_extra.py, forecast_rev.py, costmodel_rev.py, robust_ext.py,
 robustness.py, policy_agnostic.py, explain_audit.py, scale_run.py,
 deadline_shift (evaluate.py --shift).
 
-Output: rineng/generated/rev_macros.tex and rineng/generated/tab_*.tex
-        rineng/revision/response_numbers.tex (same macros, for the letter)
+Output: generated/rev_macros.tex and generated/tab_*.tex
+        generated/response_numbers.tex (same macros, for the letter)
 """
 
 import json
@@ -47,6 +47,14 @@ def f2(x):
     return f"{x:.2f}"
 
 
+def pfmt(p):
+    """Exact p-value: two significant digits, scientific notation if small."""
+    if p >= 0.001:
+        return f"{p:.2f}" if p >= 0.01 else f"{p:.3f}"
+    m, e = f"{p:.1e}".split("e")
+    return rf"${m}\times10^{{{int(e)}}}$"
+
+
 def ci(lo, hi, k=2):
     return f"[{lo:.{k}f}, {hi:.{k}f}]"
 
@@ -54,8 +62,8 @@ def ci(lo, hi, k=2):
 # --------------------------------------------------------------- statistics
 def stats_table():
     df = pd.read_csv(RES / "daily_costs.csv")
-    rows = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-            r"Year & Comparison (A vs B) & $\Delta$ (\EUR/day) & 95\% CI & $\Delta$ (\%) & $d_z$ & $r_{rb}$ \\",
+    rows = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
+            r"Year & Comparison (A vs B) & $\Delta$ (\EUR/day) & 95\% CI & $\Delta$ (\%) & $d_z$ & $r_{rb}$ & $p$ \\",
             r"\midrule"]
     pairs = [(M, L), (M, DS), (M, B), (M, E), (M, P), (M, S), (P, S)]
     out = {}
@@ -67,7 +75,7 @@ def stats_table():
             out[(y, a, b)] = r
             lagac.append(r["lag1_ac"])
             rows.append(f"{y} & {SHORT[a]} vs {SHORT[b]} & {r['delta']:+.2f} & {ci(r['ci_lo'], r['ci_hi'])} & "
-                        f"{r['rel_pct']:+.1f} & {r['cohen_dz']:+.2f} & {r['r_rb']:+.2f} \\\\")
+                        f"{r['rel_pct']:+.1f} & {r['cohen_dz']:+.2f} & {r['r_rb']:+.2f} & {pfmt(r['wilcoxon_p'])} \\\\")
         rows.append(r"\midrule" if y == 2020 else r"\bottomrule")
     rows.append(r"\end{tabular}")
     (OUT / "tab_stats.tex").write_text("\n".join(rows) + "\n")
@@ -121,6 +129,16 @@ def ablation():
         lab["penalty_cfgA"] = ("PPO+penalty, own tuning (A)", "PCfgA")
         lab["shield_cfgA"] = ("PPO+shield, own tuning (A)", "SCfgA")
     sh = pd.read_csv(RES / "deadline_shift.csv")
+    # 500 EUR row: use the main ten-seed penalty agents (same agents as Table 4 and Sec. 7.3)
+    _dc = pd.read_csv(RES / "daily_costs.csv")
+    _a = _dc[(_dc.sigma == 0.15) & _dc.year.isin([2020, 2023]) & (_dc.method == P)]
+    _a = pd.DataFrame(dict(D=23.0, year=_a.year, cost=_a.cost, viol=_a.violations,
+                           safety=_a.safety_interventions, run="penalty_s" + _a.seed.astype(str)))
+    _b = sh[(sh.deadline == 19.0) & (sh.method == P)]
+    _b = pd.DataFrame(dict(D=19.0, year=_b.year, cost=_b.cost, viol=_b.violations,
+                           safety=_b.safety_interventions, run="penalty_s" + _b.seed.astype(str)))
+    _m = pd.concat([_a, _b]); _m["group"] = "penalty"
+    df = pd.concat([df[df.group != "penalty"], _m])
     rows = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
             r" & & \multicolumn{2}{c}{$D=23$\,h} & \multicolumn{3}{c}{$D=19$\,h (not retrained)} \\",
             r"\cmidrule(lr){3-4}\cmidrule(lr){5-7}",
@@ -464,9 +482,121 @@ def scale():
     d("ScLate", str(sum(js[y]["MaskablePPO + mask"]["late"] for y in ("2020", "2023"))))
 
 
+# --------------------------------------------------------------- second revision
+def r2():
+    js = json.loads((RES / "costmodel.json").read_text())
+    tr = json.loads((RES / "tariff_retrain.json").read_text())
+    e = {y: js[f"ALL|{y}"]["EMPC"]["gap_to_oracle_pct"] for y in (2020, 2023)}
+    mb = {y: js[f"ALL|{y}"][M]["gap_to_oracle_pct"] for y in (2020, 2023)}
+    d("TfEMPCAllC", f1(e[2020]))
+    d("TfEMPCAllD", f1(e[2023]))
+    d("TfMaskAllMin", f"{min(mb.values()):.0f}")
+    d("TfMaskAllMax", f"{max(mb.values()):.0f}")
+    dist = [tr["ALL"][str(y)] - e[y] for y in (2020, 2023)]
+    d("TfDistMin", f1(min(dist)))
+    d("TfDistMax", f1(max(dist)))
+    # tuning on the validation year (R2-m3)
+    t = pd.read_csv(RES / "rev_tuning.csv")
+    o = t[t.run == "oracle"].groupby("year").cost.mean()
+    g = t[t.run.str.contains("tune")].groupby(["run", "year"]).cost.mean().unstack()
+    gap = 100 * (g / o - 1)
+    for v, k in (("penalty", "Pen"), ("shield", "Sh")):
+        for c in "AB":
+            d(f"Tu{k}{c}Val", f1(gap.loc[f"{v}_tune{c}_s90", 2021]))
+    # misc (R2-m2, m4, m5)
+    m = json.loads((RES / "r2_misc.json").read_text())
+    ev = m["event_rates"]
+    nm = {"D23_penalty_late": "PenLateTwThree", "D23_shield_ovr": "ShOvrTwThree",
+          "D19_penalty_late": "PenLateNineteen", "D19_shield_ovr": "ShOvrNineteen",
+          "D19_penalty_p150_late": "PenOneFifty", "D19_penalty_p2000_late": "PenTwoThousand",
+          "D19_penalty_noslack_late": "PenNoSlack", "D19_penalty_cfgA_late": "PenCfgA",
+          "D19_shield_noslack_ovr": "ShNoSlack", "D19_shield_cfgA_ovr": "ShCfgA",
+          "D19_unmasked_stale_plan_late": "AgStale", "D19_unmasked_threshold_late": "AgThresh",
+          "D19_unmasked_RL_agent_late": "AgRL", "D19_unmasked_random_late": "AgRandom"}
+    for k, n in nm.items():
+        r = ev[k]
+        d(f"Ev{n}", f1(r["rate"]))
+        d(f"Ev{n}CI", f"[{r['lo']:.1f}, {r['hi']:.1f}]")
+    sp = m["stale_plan"]
+    d("SpOntimeDays", str(sp["ontime_days"]))
+    d("SpLateDays", str(sp["all_days"] - sp["ontime_days"]))
+    d("SpGapOntime", f1(sp["unmasked_gap_ontime"]))
+    d("SpGapOntimeMasked", f1(sp["masked_gap_ontime"]))
+    d("SpGapLatedaysMasked", f1(sp["masked_gap_latedays"]))
+    d("SpGapAllMasked", f1(sp["masked_gap_all"]))
+    neg = m["negative_prices"]
+    sh = [neg[y]["mask_share_of_saving_from_negative_prices_pct"] for y in ("2020", "2023")]
+    she = [neg[y]["empc_share_of_saving_from_negative_prices_pct"] for y in ("2020", "2023")]
+    d("NegShareMin", f1(min(sh)))
+    d("NegShareMax", f1(max(sh)))
+    d("NegShareEMPCMin", f1(min(she)))
+    d("NegShareEMPCMax", f1(max(she)))
+    gn = [neg[y]["mask_gap_noneg_pct"] for y in ("2020", "2023")]
+    d("NegGapMin", f1(min(gn)))
+    d("NegGapMax", f1(max(gn)))
+    d("NegHoursC", str(neg["2020"]["negative_hours"]))
+    d("NegHoursD", str(neg["2023"]["negative_hours"]))
+    # fidelity of explanation-only surrogates (R2-M3)
+    fi = json.loads((RES / "r2_fidelity.json").read_text())
+    d("FiExplMin", f"{fi['expl']['acc_min']:.0f}")
+    d("FiExplMax", f"{fi['expl']['acc_max']:.0f}")
+    d("FiSlackMin", f"{fi['slack_only']['acc_min']:.0f}")
+    d("FiSlackMax", f"{fi['slack_only']['acc_max']:.0f}")
+    d("FiFollow", f"{fi['follows_contrast_pct']:.0f}")
+    d("FiTies", f"{fi['contrast_ties_pct']:.0f}")
+
+    # bound selection and margin keeping (R2-M2)
+    bj = json.loads((RES / "r2_bounds.json").read_text())
+    B = pd.DataFrame(bj["rows"])
+    d("BdExceedNominal", f"{bj['meta']['exceed_nominal_bound_pct']:.0f}")
+    qn = {0.9: "Ninety", 0.95: "NinetyFive", 0.99: "NinetyNine", 0.999: "NineNineNine"}
+    for (D, dk) in ((23.0, "TwThree"), (19.0, "Nineteen")):
+        for q, qk in qn.items():
+            for meth, mk in (("Mask", "Mask"), ("EMPC", "EMPC")):
+                r = B[(B.study == "quantile") & (B.D == D) & (B.q == q) & (B.method == meth)].iloc[0]
+                d(f"BdQ{qk}{dk}{mk}", f2(r.late_pct) if r.late_pct < 1 else f1(r.late_pct))
+                d(f"BdQ{qk}{dk}{mk}Empty", f1(r.empty_mask_pct))
+        for mode, mo in (("random", "Rand"), ("systematic", "Sys")):
+            for lam, lk in ((1.0, "One"), (1.25, "OneQ"), (1.5, "OneH"), (2.0, "Two")):
+                for meth, mk in (("Mask", "Mask"), ("EMPC", "EMPC")):
+                    r = B[(B.study == "margin") & (B.D == D) & (B["mode"] == mode)
+                          & (B.lam == lam) & (B.method == meth)].iloc[0]
+                    d(f"BdM{mo}{lk}{dk}{mk}", f1(r.late_pct))
+                    d(f"BdM{mo}{lk}{dk}{mk}Empty", f1(r.empty_mask_pct))
+    # supplementary table S8
+    rows = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
+            r" & & \multicolumn{3}{c}{$D=23$\,h} & \multicolumn{3}{c}{$D=19$\,h} \\",
+            r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
+            r"Plant delays & Bound used by mask and EMPC & mask late & EMPC late & empty mask & mask late & EMPC late & empty mask \\",
+            r"\midrule"]
+    def cell(D, sel):
+        m = B[sel & (B.D == D) & (B.method == "Mask")].iloc[0]
+        e = B[sel & (B.D == D) & (B.method == "EMPC")].iloc[0]
+        return f"{m.late_pct:.2f} & {e.late_pct:.2f} & {m.empty_mask_pct:.1f}"
+    for q in (0.9, 0.95, 0.99, 0.999):
+        sel = (B.study == "quantile") & (B.q == q)
+        rows.append(rf"heavy-tailed, unbounded & {100*q:g}\% quantile of history & {cell(23.0, sel)} & {cell(19.0, sel)} \\")
+    rows.append(r"\midrule")
+    for mode, lab, kap in (("random", r"random, up to $2\bar d$", 2.0), ("systematic", r"systematic, $1.25\bar d$", 1.25)):
+        for lam in (1.0, 1.25, 1.5, 2.0):
+            sel = (B.study == "margin") & (B["mode"] == mode) & (B.lam == lam)
+            rows.append(rf"{lab} & ${lam:g}\,\bar d$ & {cell(23.0, sel)} & {cell(19.0, sel)} \\")
+        if mode == "random":
+            rows.append(r"\midrule")
+    rows += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_bounds.tex").write_text("\n".join(rows) + "\n")
+    # generalized mask at case-study scale (R2-m6)
+    v = json.loads((RES / "r2_verify_casescale.json").read_text())
+    d("VcInst", str(v["instances"]))
+    d("VcFeas", str(v["nonempty_feasible"]))
+    d("VcSched", f"{v['schedules']:,}".replace(",", r"\,"))
+    d("VcMismatch", str(v["mismatches"]))
+    d("VcEmpty", str(v["empty_masks"]))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (stats_table, ablation, tuning, forecast, tariff, robust, robust_ext, agnostic, audit, scale):
+    for f in (stats_table, ablation, tuning, forecast, tariff, robust, robust_ext, agnostic, audit, scale, r2):
         try:
             f()
             print("ok", f.__name__)
