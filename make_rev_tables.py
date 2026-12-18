@@ -441,6 +441,9 @@ def audit():
             d(f"AuLtTwo{yk}W{wk}", f"{e[f'flagged_regret_lt_2eur_pct_w{w}']:.0f}")
         d(f"AuGap{yk}", f2(e["gap_to_empc_eur_day"]))
         d(f"AuRegret{yk}", f2(e["regret_per_day_w1"]))
+    sh = [js[f"{y}|{M}"][f"share_of_gap_explained_w{w}"] for y in (2020, 2023) for w in (1, 3)]
+    d("AuShareMin", f"{min(sh):.0f}")
+    d("AuShareMax", f"{max(sh):.0f}")
     fid = js["surrogate_fidelity"]
     a = [fid[k]["accuracy"] for k in fid if k.endswith("depth3")]
     b = [fid[k]["majority"] for k in fid if k.endswith("depth3")]
@@ -542,6 +545,8 @@ def r2():
     d("FiExplMax", f"{fi['expl']['acc_max']:.0f}")
     d("FiSlackMin", f"{fi['slack_only']['acc_min']:.0f}")
     d("FiSlackMax", f"{fi['slack_only']['acc_max']:.0f}")
+    lo, hi = f"{fi['slack_only']['acc_min']:.0f}", f"{fi['slack_only']['acc_max']:.0f}"
+    d("FiSlack", lo if lo == hi else f"{lo}--{hi}")
     d("FiFollow", f"{fi['follows_contrast_pct']:.0f}")
     d("FiTies", f"{fi['contrast_ties_pct']:.0f}")
 
@@ -563,6 +568,14 @@ def r2():
                           & (B.lam == lam) & (B.method == meth)].iloc[0]
                     d(f"BdM{mo}{lk}{dk}{mk}", f1(r.late_pct))
                     d(f"BdM{mo}{lk}{dk}{mk}Empty", f1(r.empty_mask_pct))
+    # cost of keeping a margin (random delays up to 2x the bound)
+    def mc(D, lam, meth):
+        return B[(B.study == "margin") & (B.D == D) & (B["mode"] == "random")
+                 & (B.lam == lam) & (B.method == meth)].iloc[0].mean_cost
+    ce = [100 * (mc(D, 1.5, "EMPC") / mc(D, 1.0, "EMPC") - 1) for D in (23.0, 19.0)]
+    cm = [100 * (mc(D, 1.5, "Mask") / mc(D, 1.5, "EMPC") - 1) for D in (23.0, 19.0)]
+    d("BdCostEMPCTwThree", f1(ce[0])); d("BdCostEMPCNineteen", f1(ce[1]))
+    d("BdCostMaskTwThree", f1(cm[0])); d("BdCostMaskNineteen", f1(cm[1]))
     # supplementary table S8
     rows = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
             r" & & \multicolumn{3}{c}{$D=23$\,h} & \multicolumn{3}{c}{$D=19$\,h} \\",

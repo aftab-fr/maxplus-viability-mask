@@ -178,7 +178,8 @@ def fig5_gap(summary, sigma=0.15):
     ax.set_xticks(range(len(years)))
     ax.set_xticklabels([f"{y}\n({'train' if y < 2020 else 'test'})" for y in years])
     ax.set_ylabel("Gap to oracle (%)")
-    ax.legend(ncol=5, loc="upper left", bbox_to_anchor=(0, 1.15))
+    ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False,
+              columnspacing=1.0, handlelength=1.2, handletextpad=0.4)
     _grid(ax)
     fig.tight_layout()
     fig.savefig(FIG / "fig5_gap.pdf")
